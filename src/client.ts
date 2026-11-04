@@ -14,6 +14,12 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
+export interface CompareUdfCandidateOptions extends RequestOptions {
+  namespace_?: string;
+  maxRows?: number;
+  sample?: number;
+}
+
 export interface FetchDocumentOptions extends RequestOptions {
   includeAttributes?: string[];
 }
@@ -25,6 +31,11 @@ export interface GetCostSnapshotOptions extends RequestOptions {
 export interface GetCostTimeseriesOptions extends RequestOptions {
   window?: Models.CostWindow;
   step?: Models.CostStep;
+}
+
+export interface GetNamespaceMetadataOptions extends RequestOptions {
+  fieldStats?: boolean;
+  fieldStatsTop?: number;
 }
 
 export interface GetScanResultsOptions extends RequestOptions {
@@ -39,6 +50,10 @@ export interface HintCacheWarmOptions extends RequestOptions {
   blobs?: boolean;
   blobBudgetBytes?: number;
   pageSize?: number;
+}
+
+export interface InspectCdcMutationOptions extends RequestOptions {
+  namespace_?: string;
 }
 
 export interface ListCheckpointsOptions extends RequestOptions {
@@ -72,6 +87,16 @@ export interface ListNamespacesOptions extends RequestOptions {
   prefix?: string;
   cursor?: string;
   pageSize?: number;
+}
+
+export interface ListRecordActivationsOptions extends RequestOptions {
+  after?: string;
+  limit?: number;
+}
+
+export interface ListRecordVersionsOptions extends RequestOptions {
+  after?: string;
+  limit?: number;
 }
 
 export interface ListSearchHistoryOptions extends RequestOptions {
@@ -130,6 +155,10 @@ export interface QueryMetricsRangeApiV1Options extends RequestOptions {
 export interface QueryNamespaceOptions extends RequestOptions {
   searchQuery?: string;
   tags?: string[];
+}
+
+export interface ReplayCdcMutationOptions extends RequestOptions {
+  namespace_?: string;
 }
 
 export interface WarmCacheOptions extends RequestOptions {
@@ -211,6 +240,34 @@ export class Hevlayer {
     this.fetchImpl = options.fetch ?? defaultFetch();
   }
 
+  async activateRecordVersion(namespace_: string, id: string, body: Models.RecordActivationRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.RecordActivationResult>;
+  async activateRecordVersion(namespace_: string, id: string, body: Models.RecordActivationRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.RecordActivationResult>>;
+  async activateRecordVersion(namespace_: string, id: string, body: Models.RecordActivationRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.RecordActivationResult | LayerResponse<Models.RecordActivationResult>> {
+    return this.requestJson<Models.RecordActivationResult>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/records/" + encodeURIComponent(String(id)) + "/activate",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.RecordActivationResult | LayerResponse<Models.RecordActivationResult>>;
+  }
+
+
+  async aggregateLatest(namespace_: string, body: Models.LatestRelationRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.LatestRelationResponse>;
+  async aggregateLatest(namespace_: string, body: Models.LatestRelationRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.LatestRelationResponse>>;
+  async aggregateLatest(namespace_: string, body: Models.LatestRelationRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.LatestRelationResponse | LayerResponse<Models.LatestRelationResponse>> {
+    return this.requestJson<Models.LatestRelationResponse>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/aggregate",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.LatestRelationResponse | LayerResponse<Models.LatestRelationResponse>>;
+  }
+
+
   async authenticateKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.AuthenticateKeyResponse>;
   async authenticateKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.AuthenticateKeyResponse>>;
   async authenticateKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.AuthenticateKeyResponse | LayerResponse<Models.AuthenticateKeyResponse>> {
@@ -282,6 +339,23 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.UdfClaimResponse | LayerResponse<Models.UdfClaimResponse>>;
+  }
+
+
+  async compareUdfCandidate(udfId: string, opts?: CompareUdfCandidateOptions & { withPerf?: false }): Promise<Models.UdfCandidateComparison>;
+  async compareUdfCandidate(udfId: string, opts: CompareUdfCandidateOptions & { withPerf: true }): Promise<LayerResponse<Models.UdfCandidateComparison>>;
+  async compareUdfCandidate(udfId: string, opts: CompareUdfCandidateOptions = {}): Promise<Models.UdfCandidateComparison | LayerResponse<Models.UdfCandidateComparison>> {
+    return this.requestJson<Models.UdfCandidateComparison>({
+      method: "GET",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/candidate/compare",
+      params: [
+        { key: "namespace", value: opts.namespace_ },
+        { key: "max_rows", value: opts.maxRows },
+        { key: "sample", value: opts.sample }
+      ],
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.UdfCandidateComparison | LayerResponse<Models.UdfCandidateComparison>>;
   }
 
 
@@ -385,6 +459,20 @@ export class Hevlayer {
   }
 
 
+  async createUdfCandidate(udfId: string, body: Models.UdfCandidateRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GetUdfResponse>;
+  async createUdfCandidate(udfId: string, body: Models.UdfCandidateRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GetUdfResponse>>;
+  async createUdfCandidate(udfId: string, body: Models.UdfCandidateRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GetUdfResponse | LayerResponse<Models.GetUdfResponse>> {
+    return this.requestJson<Models.GetUdfResponse>({
+      method: "POST",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/candidate",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GetUdfResponse | LayerResponse<Models.GetUdfResponse>>;
+  }
+
+
   async deleteKey(keyId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.StatusResponse>;
   async deleteKey(keyId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.StatusResponse>>;
   async deleteKey(keyId: string, opts: RequestOptions = {}): Promise<Models.StatusResponse | LayerResponse<Models.StatusResponse>> {
@@ -443,6 +531,19 @@ export class Hevlayer {
     return this.requestJson<Models.StatusResponse>({
       method: "DELETE",
       path: "/v2/udfs/" + encodeURIComponent(String(udfId)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.StatusResponse | LayerResponse<Models.StatusResponse>>;
+  }
+
+
+  async discardUdfCandidate(udfId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.StatusResponse>;
+  async discardUdfCandidate(udfId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.StatusResponse>>;
+  async discardUdfCandidate(udfId: string, opts: RequestOptions = {}): Promise<Models.StatusResponse | LayerResponse<Models.StatusResponse>> {
+    return this.requestJson<Models.StatusResponse>({
+      method: "DELETE",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/candidate",
       params: undefined,
       withPerf: opts.withPerf === true,
       signal: opts.signal,
@@ -657,13 +758,16 @@ export class Hevlayer {
   }
 
 
-  async getNamespaceMetadata(namespace_: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.NamespaceMetadata>;
-  async getNamespaceMetadata(namespace_: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.NamespaceMetadata>>;
-  async getNamespaceMetadata(namespace_: string, opts: RequestOptions = {}): Promise<Models.NamespaceMetadata | LayerResponse<Models.NamespaceMetadata>> {
+  async getNamespaceMetadata(namespace_: string, opts?: GetNamespaceMetadataOptions & { withPerf?: false }): Promise<Models.NamespaceMetadata>;
+  async getNamespaceMetadata(namespace_: string, opts: GetNamespaceMetadataOptions & { withPerf: true }): Promise<LayerResponse<Models.NamespaceMetadata>>;
+  async getNamespaceMetadata(namespace_: string, opts: GetNamespaceMetadataOptions = {}): Promise<Models.NamespaceMetadata | LayerResponse<Models.NamespaceMetadata>> {
     return this.requestJson<Models.NamespaceMetadata>({
       method: "GET",
       path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/metadata",
-      params: undefined,
+      params: [
+        { key: "field_stats", value: opts.fieldStats },
+        { key: "field_stats_top", value: opts.fieldStatsTop }
+      ],
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.NamespaceMetadata | LayerResponse<Models.NamespaceMetadata>>;
@@ -706,6 +810,19 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.PipelineStatus | LayerResponse<Models.PipelineStatus>>;
+  }
+
+
+  async getRecordVersion(namespace_: string, id: string, versionId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.RecordVersion>;
+  async getRecordVersion(namespace_: string, id: string, versionId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.RecordVersion>>;
+  async getRecordVersion(namespace_: string, id: string, versionId: string, opts: RequestOptions = {}): Promise<Models.RecordVersion | LayerResponse<Models.RecordVersion>> {
+    return this.requestJson<Models.RecordVersion>({
+      method: "GET",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/records/" + encodeURIComponent(String(id)) + "/versions/" + encodeURIComponent(String(versionId)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.RecordVersion | LayerResponse<Models.RecordVersion>>;
   }
 
 
@@ -796,6 +913,19 @@ export class Hevlayer {
     return this.requestJson<Models.GetUdfResponse>({
       method: "GET",
       path: "/v2/udfs/" + encodeURIComponent(String(udfId)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GetUdfResponse | LayerResponse<Models.GetUdfResponse>>;
+  }
+
+
+  async getUdfCandidate(udfId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GetUdfResponse>;
+  async getUdfCandidate(udfId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GetUdfResponse>>;
+  async getUdfCandidate(udfId: string, opts: RequestOptions = {}): Promise<Models.GetUdfResponse | LayerResponse<Models.GetUdfResponse>> {
+    return this.requestJson<Models.GetUdfResponse>({
+      method: "GET",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/candidate",
       params: undefined,
       withPerf: opts.withPerf === true,
       signal: opts.signal,
@@ -945,6 +1075,34 @@ export class Hevlayer {
   }
 
 
+  async inspectCdcBinding(binding: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.CdcInspection | Models.CdcObserveInspection>;
+  async inspectCdcBinding(binding: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CdcInspection | Models.CdcObserveInspection>>;
+  async inspectCdcBinding(binding: string, opts: RequestOptions = {}): Promise<Models.CdcInspection | Models.CdcObserveInspection | LayerResponse<Models.CdcInspection | Models.CdcObserveInspection>> {
+    return this.requestJson<Models.CdcInspection | Models.CdcObserveInspection>({
+      method: "GET",
+      path: "/v2/cdc/" + encodeURIComponent(String(binding)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CdcInspection | Models.CdcObserveInspection | LayerResponse<Models.CdcInspection | Models.CdcObserveInspection>>;
+  }
+
+
+  async inspectCdcMutation(binding: string, id: string, opts?: InspectCdcMutationOptions & { withPerf?: false }): Promise<Models.CdcMutationResponse>;
+  async inspectCdcMutation(binding: string, id: string, opts: InspectCdcMutationOptions & { withPerf: true }): Promise<LayerResponse<Models.CdcMutationResponse>>;
+  async inspectCdcMutation(binding: string, id: string, opts: InspectCdcMutationOptions = {}): Promise<Models.CdcMutationResponse | LayerResponse<Models.CdcMutationResponse>> {
+    return this.requestJson<Models.CdcMutationResponse>({
+      method: "GET",
+      path: "/v2/cdc/" + encodeURIComponent(String(binding)) + "/mutations/" + encodeURIComponent(String(id)),
+      params: [
+        { key: "namespace", value: opts.namespace_ }
+      ],
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CdcMutationResponse | LayerResponse<Models.CdcMutationResponse>>;
+  }
+
+
   async listCheckpoints(namespace_: string, opts?: ListCheckpointsOptions & { withPerf?: false }): Promise<Models.CheckpointList>;
   async listCheckpoints(namespace_: string, opts: ListCheckpointsOptions & { withPerf: true }): Promise<LayerResponse<Models.CheckpointList>>;
   async listCheckpoints(namespace_: string, opts: ListCheckpointsOptions = {}): Promise<Models.CheckpointList | LayerResponse<Models.CheckpointList>> {
@@ -1054,6 +1212,38 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.PipelineList | LayerResponse<Models.PipelineList>>;
+  }
+
+
+  async listRecordActivations(namespace_: string, id: string, opts?: ListRecordActivationsOptions & { withPerf?: false }): Promise<Models.RecordActivationList>;
+  async listRecordActivations(namespace_: string, id: string, opts: ListRecordActivationsOptions & { withPerf: true }): Promise<LayerResponse<Models.RecordActivationList>>;
+  async listRecordActivations(namespace_: string, id: string, opts: ListRecordActivationsOptions = {}): Promise<Models.RecordActivationList | LayerResponse<Models.RecordActivationList>> {
+    return this.requestJson<Models.RecordActivationList>({
+      method: "GET",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/records/" + encodeURIComponent(String(id)) + "/activations",
+      params: [
+        { key: "after", value: opts.after },
+        { key: "limit", value: opts.limit }
+      ],
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.RecordActivationList | LayerResponse<Models.RecordActivationList>>;
+  }
+
+
+  async listRecordVersions(namespace_: string, id: string, opts?: ListRecordVersionsOptions & { withPerf?: false }): Promise<Models.RecordVersionList>;
+  async listRecordVersions(namespace_: string, id: string, opts: ListRecordVersionsOptions & { withPerf: true }): Promise<LayerResponse<Models.RecordVersionList>>;
+  async listRecordVersions(namespace_: string, id: string, opts: ListRecordVersionsOptions = {}): Promise<Models.RecordVersionList | LayerResponse<Models.RecordVersionList>> {
+    return this.requestJson<Models.RecordVersionList>({
+      method: "GET",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/records/" + encodeURIComponent(String(id)) + "/versions",
+      params: [
+        { key: "after", value: opts.after },
+        { key: "limit", value: opts.limit }
+      ],
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.RecordVersionList | LayerResponse<Models.RecordVersionList>>;
   }
 
 
@@ -1189,6 +1379,20 @@ export class Hevlayer {
   }
 
 
+  async lookupUdfSiblings(udfId: string, body: Models.UdfLookupRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UdfLookupResponse>;
+  async lookupUdfSiblings(udfId: string, body: Models.UdfLookupRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UdfLookupResponse>>;
+  async lookupUdfSiblings(udfId: string, body: Models.UdfLookupRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.UdfLookupResponse | LayerResponse<Models.UdfLookupResponse>> {
+    return this.requestJson<Models.UdfLookupResponse>({
+      method: "POST",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/items/lookup",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.UdfLookupResponse | LayerResponse<Models.UdfLookupResponse>>;
+  }
+
+
   async mintKey(body: Models.MintKeyRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.MintKeyResponse>;
   async mintKey(body: Models.MintKeyRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.MintKeyResponse>>;
   async mintKey(body: Models.MintKeyRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.MintKeyResponse | LayerResponse<Models.MintKeyResponse>> {
@@ -1213,6 +1417,20 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.Udf | LayerResponse<Models.Udf>>;
+  }
+
+
+  async promoteUdfCandidate(udfId: string, body: Models.UdfCandidatePromoteRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UdfCandidatePromoteResponse>;
+  async promoteUdfCandidate(udfId: string, body: Models.UdfCandidatePromoteRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UdfCandidatePromoteResponse>>;
+  async promoteUdfCandidate(udfId: string, body: Models.UdfCandidatePromoteRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.UdfCandidatePromoteResponse | LayerResponse<Models.UdfCandidatePromoteResponse>> {
+    return this.requestJson<Models.UdfCandidatePromoteResponse>({
+      method: "POST",
+      path: "/v2/udfs/" + encodeURIComponent(String(udfId)) + "/candidate/promote",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.UdfCandidatePromoteResponse | LayerResponse<Models.UdfCandidatePromoteResponse>>;
   }
 
 
@@ -1247,6 +1465,20 @@ export class Hevlayer {
   }
 
 
+  async putPipelineDocumentRows(pipelineId: string, docId: string, body: Models.PutPipelineRowsRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.TurbopufferWriteResponse>;
+  async putPipelineDocumentRows(pipelineId: string, docId: string, body: Models.PutPipelineRowsRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.TurbopufferWriteResponse>>;
+  async putPipelineDocumentRows(pipelineId: string, docId: string, body: Models.PutPipelineRowsRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.TurbopufferWriteResponse | LayerResponse<Models.TurbopufferWriteResponse>> {
+    return this.requestJson<Models.TurbopufferWriteResponse>({
+      method: "PUT",
+      path: "/v2/pipelines/" + encodeURIComponent(String(pipelineId)) + "/documents/" + encodeURIComponent(String(docId)) + "/rows",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.TurbopufferWriteResponse | LayerResponse<Models.TurbopufferWriteResponse>>;
+  }
+
+
   async putPipelineDocumentVectors(pipelineId: string, docId: string, body: Models.PutVectorsRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.StatusResponse>;
   async putPipelineDocumentVectors(pipelineId: string, docId: string, body: Models.PutVectorsRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.StatusResponse>>;
   async putPipelineDocumentVectors(pipelineId: string, docId: string, body: Models.PutVectorsRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.StatusResponse | LayerResponse<Models.StatusResponse>> {
@@ -1258,6 +1490,20 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.StatusResponse | LayerResponse<Models.StatusResponse>>;
+  }
+
+
+  async putPipelineRows(pipelineId: string, body: Models.PutPipelineBulkRowsRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.TurbopufferWriteResponse>;
+  async putPipelineRows(pipelineId: string, body: Models.PutPipelineBulkRowsRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.TurbopufferWriteResponse>>;
+  async putPipelineRows(pipelineId: string, body: Models.PutPipelineBulkRowsRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.TurbopufferWriteResponse | LayerResponse<Models.TurbopufferWriteResponse>> {
+    return this.requestJson<Models.TurbopufferWriteResponse>({
+      method: "PUT",
+      path: "/v2/pipelines/" + encodeURIComponent(String(pipelineId)) + "/rows",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.TurbopufferWriteResponse | LayerResponse<Models.TurbopufferWriteResponse>>;
   }
 
 
@@ -1404,6 +1650,22 @@ export class Hevlayer {
   }
 
 
+  async replayCdcMutation(binding: string, id: string, body: Models.CdcReplayRequest | Record<string, unknown>, opts?: ReplayCdcMutationOptions & { withPerf?: false }): Promise<Models.CdcMutationResponse>;
+  async replayCdcMutation(binding: string, id: string, body: Models.CdcReplayRequest | Record<string, unknown>, opts: ReplayCdcMutationOptions & { withPerf: true }): Promise<LayerResponse<Models.CdcMutationResponse>>;
+  async replayCdcMutation(binding: string, id: string, body: Models.CdcReplayRequest | Record<string, unknown>, opts: ReplayCdcMutationOptions = {}): Promise<Models.CdcMutationResponse | LayerResponse<Models.CdcMutationResponse>> {
+    return this.requestJson<Models.CdcMutationResponse>({
+      method: "POST",
+      path: "/v2/cdc/" + encodeURIComponent(String(binding)) + "/mutations/" + encodeURIComponent(String(id)) + "/replay",
+      params: [
+        { key: "namespace", value: opts.namespace_ }
+      ],
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CdcMutationResponse | LayerResponse<Models.CdcMutationResponse>>;
+  }
+
+
   async resetFailedUdf(udfId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UdfItemsResponse>;
   async resetFailedUdf(udfId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UdfItemsResponse>>;
   async resetFailedUdf(udfId: string, opts: RequestOptions = {}): Promise<Models.UdfItemsResponse | LayerResponse<Models.UdfItemsResponse>> {
@@ -1440,6 +1702,34 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.ApiKey | LayerResponse<Models.ApiKey>>;
+  }
+
+
+  async scanSourceRows(namespace_: string, body: Models.ProjectedSourceRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.ProjectedSourceResponse>;
+  async scanSourceRows(namespace_: string, body: Models.ProjectedSourceRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.ProjectedSourceResponse>>;
+  async scanSourceRows(namespace_: string, body: Models.ProjectedSourceRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.ProjectedSourceResponse | LayerResponse<Models.ProjectedSourceResponse>> {
+    return this.requestJson<Models.ProjectedSourceResponse>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/scans/rows",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.ProjectedSourceResponse | LayerResponse<Models.ProjectedSourceResponse>>;
+  }
+
+
+  async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.SearchResponse>;
+  async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.SearchResponse>>;
+  async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.SearchResponse | LayerResponse<Models.SearchResponse>> {
+    return this.requestJson<Models.SearchResponse>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/search",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.SearchResponse | LayerResponse<Models.SearchResponse>>;
   }
 
 

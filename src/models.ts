@@ -12,6 +12,115 @@ export type TurbopufferRankBy =
   | JSONValue[]
   | Record<string, JSONValue>;
 
+export interface ProjectedSourceRequest {
+  [key: string]: unknown;
+  include_attributes: string[];
+  scan: Record<string, unknown>;
+}
+
+export interface ProjectedSourceResponse {
+  [key: string]: unknown;
+  rows: Record<string, unknown>[];
+  source: Record<string, unknown>;
+}
+
+export interface CdcFailure {
+  [key: string]: unknown;
+  error: Record<string, unknown>;
+  cdc?: CdcMutationReceipt;
+}
+
+export interface CdcReplayRequest {
+  [key: string]: unknown;
+  expectedReceiptVersion: number;
+}
+
+export interface CdcMutationResponse {
+  [key: string]: unknown;
+  cdc: CdcMutationReceipt | CdcObserveReceipt;
+}
+
+export interface CdcMutationReceipt {
+  [key: string]: unknown;
+  mutationId: string;
+  epoch: string;
+  namespaceIncarnation: string;
+  sequence: number;
+  receiptVersion: number;
+  inputHash: string;
+  state: "pending" | "complete" | "partial" | "failed" | "unknown";
+  sourceVersion?: string | null;
+  destinations: Record<string, unknown>;
+  embedding: Record<string, unknown>;
+  replayEligible: boolean;
+}
+
+export interface CdcObserveReceipt {
+  [key: string]: unknown;
+  epoch: string;
+  namespaceIncarnation: string;
+  receiptVersion: number;
+  "namespace": string;
+  requestBytes: number;
+  capture: CdcObserveInspection;
+  mode: "observe";
+  state: "observed";
+  mutationId: string;
+  sequence: number;
+  inputHash: string;
+  observation: Record<string, unknown>;
+  destination: Record<string, unknown>;
+  replayEligible: false;
+}
+
+export interface CdcObserveInspection {
+  [key: string]: unknown;
+  name: string;
+  mode: "observe";
+  ready: false;
+  namespaces: string[];
+  prefixes: string[];
+  capturedCount: number;
+  retainedCount: number;
+  evictedCount: number;
+  processGaps: Record<string, number>;
+  lastCapturedAt: number | null;
+  gapCount: number;
+  gaps: Record<string, number>;
+  countersScope: string;
+  buffer: Record<string, unknown>;
+  destination: Record<string, unknown>;
+}
+
+export interface CdcReference {
+  [key: string]: unknown;
+  name: string;
+}
+
+export interface CdcCondition {
+  [key: string]: unknown;
+  "type": string;
+  status: string;
+  reason: string | null;
+  message: string | null;
+  lastTransitionTime: string | null;
+}
+
+export interface CdcInspection {
+  [key: string]: unknown;
+  name: string;
+  generation: number;
+  observedGeneration: number | null;
+  sourceRef: CdcReference;
+  destinationRef: CdcReference;
+  bufferRef: CdcReference;
+  namespaces: string[];
+  captureRequested: "disabled" | "enabled";
+  captureState: "disabled" | "blocked";
+  ready: boolean;
+  conditions: CdcCondition[];
+}
+
 export interface LicenseSurfaceState {
   [key: string]: unknown;
   state: "licensed" | "grace" | "floor";
@@ -146,6 +255,7 @@ export interface PutVectorsRequest {
 export interface CreateUdfRequest {
   [key: string]: unknown;
   id: string;
+  paused?: boolean;
   spec: UdfSpec;
 }
 
@@ -176,6 +286,8 @@ export interface GetUdfResponse {
 
 export interface UdfStatus {
   [key: string]: unknown;
+  query_budget?: UdfQueryBudget;
+  backfill?: UdfBackfillStatus;
   udf_id: string;
   paused: boolean;
   active_namespaces: string[];
@@ -190,15 +302,70 @@ export interface UdfStatus {
 
 export interface UdfDiscoveryStatus {
   [key: string]: unknown;
+  consecutive_failures?: number;
+  pause_reason?: string | null;
   sweeps_completed: number;
   last_completed_at: string | null;
+}
+
+export interface UdfBackfillStatus {
+  [key: string]: unknown;
+  version: string;
+  scan_complete: boolean;
+  pages: number;
+  rows_scanned: number;
+  queries: number;
+  metadata_requests: number;
+  group_queries: number;
+  queried_bytes: number;
+  returned_bytes: number;
+  rows_done: number;
+  held_pending: number;
+  held_processing: number;
+  held_failed: number;
+  legacy_pending: number;
+  legacy_processing: number;
+  legacy_failed: number;
+  billed_queried_bytes_per_row?: number | null;
+}
+
+export interface UdfQueryBudget {
+  [key: string]: unknown;
+  queries_per_item: number | null;
+  provider_queries: number;
+  rejected_queries: number;
+  exhausted_items: number;
+  discovery_queries: number;
+}
+
+export interface UdfLookupRequest {
+  [key: string]: unknown;
+  worker_id: string;
+  "namespace": string;
+  id: string;
+  input_revision: number;
+  include_attributes?: string[];
+}
+
+export interface UdfLookupResponse {
+  [key: string]: unknown;
+  udf_id: string;
+  "namespace": string;
+  parent_id: string;
+  page_two_id: string | null;
+  documents: Document[];
 }
 
 export interface UdfSpec {
   [key: string]: unknown;
   index_selector?: unknown;
   target_namespaces?: string[];
+  queries_per_item?: number;
   inputs?: string[];
+  attempt_limit?: number;
+  attempt_run?: string;
+  discovery_once?: boolean;
+  backfill?: boolean;
   version?: string;
   filter?: TurbopufferFilter;
   worker: UdfWorkerSpec;
@@ -206,6 +373,63 @@ export interface UdfSpec {
   retry?: UdfRetrySpec;
   triggers?: UdfTrigger[];
   invalidates?: string[];
+  group_by_parent?: boolean;
+  candidate?: UdfCandidateSpec;
+}
+
+export interface UdfCandidateSpec {
+  [key: string]: unknown;
+  "of": string;
+  outputs: string[];
+}
+
+export interface UdfCandidateRequest {
+  [key: string]: unknown;
+  version: string;
+  outputs: string[];
+  inputs?: string[];
+  filter?: TurbopufferFilter;
+  worker?: UdfWorkerSpec;
+  target_namespaces?: string[];
+}
+
+export interface UdfCandidatePromoteRequest {
+  [key: string]: unknown;
+  allow_partial?: boolean;
+  namespaces?: string[];
+}
+
+export interface UdfCandidatePromoteResponse {
+  [key: string]: unknown;
+  udf_id: string;
+  promoted_rows: number;
+  version: string;
+}
+
+export interface UdfCandidateComparison {
+  [key: string]: unknown;
+  udf_id: string;
+  candidate_id: string;
+  live_version: string;
+  candidate_version: string;
+  rows_compared: number;
+  rows_agreed: number;
+  agreement_rate: number | null;
+  truncated: boolean;
+  pending_count: number;
+  processing_count: number;
+  failed_count: number;
+  outputs: UdfCandidateOutputComparison[];
+  disagreements: Record<string, unknown>[];
+}
+
+export interface UdfCandidateOutputComparison {
+  [key: string]: unknown;
+  output: string;
+  compared: number;
+  agreed: number;
+  agreement_rate: number | null;
+  confusion: Record<string, Record<string, number>> | null;
 }
 
 export type UdfTrigger = "discovery" | "write";
@@ -239,6 +463,8 @@ export interface UdfDiscoverRequest {
   [key: string]: unknown;
   namespaces?: string[];
   page_size?: number;
+  max_pages?: number;
+  cursor?: string | null;
 }
 
 export interface UdfDiscoverResponse {
@@ -246,6 +472,9 @@ export interface UdfDiscoverResponse {
   udf_id: string;
   enqueued: number;
   namespaces: string[];
+  pages_scanned: number;
+  complete: boolean;
+  next_cursor?: string | null;
 }
 
 export interface UdfClaimRequest {
@@ -259,7 +488,33 @@ export interface UdfClaimedItem {
   [key: string]: unknown;
   "namespace": string;
   id: string;
+  prepared_receipt?: UdfPreparedReceipt;
+  input_revision?: number;
   input: Record<string, unknown>;
+  input_snapshot?: boolean;
+  pages?: UdfClaimedPage[];
+}
+
+export interface UdfClaimedPage {
+  [key: string]: unknown;
+  id: string;
+  input_revision: number;
+  prepared_receipt?: UdfPreparedReceipt;
+  input: Record<string, unknown>;
+}
+
+export interface UdfPageRef {
+  [key: string]: unknown;
+  id: string;
+  input_revision?: number;
+  prepared_input_revision?: number;
+}
+
+export interface UdfPreparedReceipt {
+  [key: string]: unknown;
+  input_revision: number;
+  intent_digest: string;
+  output_digest: string;
 }
 
 export interface UdfClaimResponse {
@@ -273,6 +528,7 @@ export interface UdfItemRef {
   [key: string]: unknown;
   "namespace": string;
   id: string;
+  pages?: UdfPageRef[];
 }
 
 export interface UdfHeartbeatRequest {
@@ -283,6 +539,7 @@ export interface UdfHeartbeatRequest {
 
 export interface UdfCompleteRequest {
   [key: string]: unknown;
+  report_dispositions?: boolean;
   worker_id: string;
   items: UdfCompleteItem[];
 }
@@ -291,9 +548,12 @@ export interface UdfCompleteItem {
   [key: string]: unknown;
   "namespace": string;
   id: string;
+  prepared_input_revision?: number;
+  input_revision?: number;
   vector?: number[];
   vectors?: number[][];
   attributes?: Record<string, unknown>;
+  pages?: UdfPageRef[];
 }
 
 export type UdfErrorKind = "transient" | "permanent";
@@ -310,12 +570,21 @@ export interface UdfFailItem {
   id: string;
   kind: UdfErrorKind;
   message?: string | null;
+  pages?: UdfPageRef[];
 }
 
 export interface UdfItemsResponse {
   [key: string]: unknown;
   udf_id: string;
   updated: number;
+  items?: UdfCompletionOutcome[];
+}
+
+export interface UdfCompletionOutcome {
+  [key: string]: unknown;
+  index: number;
+  reason?: "stale_claim" | "claim_not_owned" | "prepared_receipt_mismatch" | "prepared_source_changed" | "prepared_owner_changed" | "ownership_lost_before_ack" | "source_absent";
+  disposition: "completed" | "reclaim" | "discard" | "stop";
 }
 
 export type CostWindow = "1h" | "6h" | "24h" | "7d" | "30d";
@@ -442,7 +711,7 @@ export interface Document {
 
 export interface FetchDocumentsRequest {
   [key: string]: unknown;
-  ids: string[];
+  ids: (string | number)[];
   include_attributes?: string[];
 }
 
@@ -488,6 +757,76 @@ export interface TurbopufferMetadataPatch {
   pinning?: unknown;
 }
 
+export interface PutPipelineBulkRowsRequest {
+  [key: string]: unknown;
+  documents: Record<string, unknown>[];
+  schema?: Record<string, unknown>;
+  distance_metric?: string;
+}
+
+export interface PutPipelineRowsRequest {
+  [key: string]: unknown;
+  patch_condition?: unknown;
+  patch_rows?: Record<string, unknown>[];
+  upsert_rows?: Record<string, unknown>[];
+  schema?: Record<string, unknown>;
+  distance_metric?: "cosine_distance" | "euclidean_squared";
+}
+
+export interface RecordVersionOptions {
+  [key: string]: unknown;
+  versioning?: Record<string, unknown>;
+  version_id?: string;
+}
+
+export interface RecordVersionReceipt {
+  [key: string]: unknown;
+  id: string;
+  version_id: string;
+  active: boolean;
+}
+
+export interface RecordVersion {
+  [key: string]: unknown;
+  id: string;
+  version_id: string;
+  row: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface RecordVersionList {
+  [key: string]: unknown;
+  versions: RecordVersion[];
+  active_version_id: string | null;
+  next_cursor: string | null;
+}
+
+export interface RecordActivationRequest {
+  [key: string]: unknown;
+  version_id: string;
+  expected_current_version: string | null;
+}
+
+export interface RecordActivationResult {
+  [key: string]: unknown;
+  id: string;
+  active_version_id: string;
+}
+
+export interface RecordActivation {
+  [key: string]: unknown;
+  sequence: number;
+  previous_version_id: string | null;
+  version_id: string | null;
+  created_at: string;
+}
+
+export interface RecordActivationList {
+  [key: string]: unknown;
+  activations: RecordActivation[];
+  next_cursor: string | null;
+}
+
 export type TurbopufferWriteRequest = Record<string, unknown>;
 
 export interface TurbopufferBranchFromRequest {
@@ -502,6 +841,7 @@ export interface TurbopufferCopyFromRequest {
 
 export interface TurbopufferWriteResponse {
   [key: string]: unknown;
+  versions?: RecordVersionReceipt[];
   status: string;
   message: string;
   rows_affected: number;
@@ -516,6 +856,179 @@ export interface TurbopufferWriteResponse {
   performance?: Record<string, unknown>;
 }
 
+export interface LatestWinnerOrder {
+  [key: string]: unknown;
+  field: string;
+  direction: "asc" | "desc";
+  nulls: "first" | "last";
+  canonical_key?: string;
+}
+
+export interface LatestBy {
+  [key: string]: unknown;
+  key: string[];
+  order_by: LatestWinnerOrder[];
+}
+
+export interface LatestScanBudget {
+  [key: string]: unknown;
+  max_rows: number;
+  max_bytes: number;
+  consistency: "observed" | "snapshot";
+}
+
+export interface LatestRelationMetadata {
+  [key: string]: unknown;
+  complete: boolean;
+  consistency: "observed" | "snapshot";
+  read_boundary: string;
+  source_rows: number;
+  source_pages: number;
+  source_bytes: number;
+  selected_rows: number;
+  matching_rows: number;
+  plan: "bounded_source_scan";
+}
+
+export interface LatestGroupDimensionField {
+  [key: string]: unknown;
+  kind: "field";
+  field: string;
+}
+
+export interface LatestGroupDimensionUtcDay {
+  [key: string]: unknown;
+  kind: "utc_day";
+  field: string;
+}
+
+export interface LatestGroupDimensionWeekday {
+  [key: string]: unknown;
+  kind: "weekday";
+}
+
+export interface LatestGroupDimensionHour {
+  [key: string]: unknown;
+  kind: "hour";
+}
+
+export interface LatestGroupDimensionModel {
+  [key: string]: unknown;
+  kind: "model";
+}
+
+export interface LatestGroupExpansionTimestamps {
+  [key: string]: unknown;
+  kind: "timestamps";
+  field: string;
+  timezone: string;
+}
+
+export interface LatestGroupExpansionModels {
+  [key: string]: unknown;
+  kind: "models";
+  field: string;
+}
+
+export interface LatestGroupMetricCount {
+  [key: string]: unknown;
+  kind: "count";
+}
+
+export interface LatestGroupMetricSum {
+  [key: string]: unknown;
+  kind: "sum";
+  field: string;
+}
+
+export interface LatestGroupMetricModelSum {
+  [key: string]: unknown;
+  kind: "model_sum";
+  field: string;
+}
+
+export interface LatestGroupKeyNull {
+  [key: string]: unknown;
+  "type": "null";
+}
+
+export interface LatestGroupKeyBool {
+  [key: string]: unknown;
+  "type": "bool";
+  value: boolean;
+}
+
+export interface LatestGroupKeyNumber {
+  [key: string]: unknown;
+  "type": "number";
+  value: string;
+}
+
+export interface LatestGroupKeyString {
+  [key: string]: unknown;
+  "type": "string";
+  value: string;
+}
+
+export type LatestGroupDimension = LatestGroupDimensionField | LatestGroupDimensionUtcDay | LatestGroupDimensionWeekday | LatestGroupDimensionHour | LatestGroupDimensionModel;
+
+export type LatestGroupExpansion = LatestGroupExpansionTimestamps | LatestGroupExpansionModels;
+
+export type LatestGroupMetric = LatestGroupMetricCount | LatestGroupMetricSum | LatestGroupMetricModelSum;
+
+export interface LatestGroupedPlan {
+  [key: string]: unknown;
+  group_by: LatestGroupDimension[];
+  expand?: LatestGroupExpansion;
+  metrics: Record<string, LatestGroupMetric>;
+  page_size: number;
+  cursor?: string | null;
+}
+
+export type LatestGroupKey = LatestGroupKeyNull | LatestGroupKeyBool | LatestGroupKeyNumber | LatestGroupKeyString;
+
+export interface LatestGroup {
+  [key: string]: unknown;
+  key: LatestGroupKey[];
+  aggregates: Record<string, number>;
+}
+
+export interface LatestGroupRelationBinding {
+  [key: string]: unknown;
+  scope: string;
+  read_boundary: string;
+  complete: boolean;
+  consistency: "observed_scan" | "snapshot";
+}
+
+export interface LatestGroupPage {
+  [key: string]: unknown;
+  groups: LatestGroup[];
+  next_cursor: string | null;
+  complete: boolean;
+  total_groups: number;
+  relation: LatestGroupRelationBinding;
+  binding: string;
+  selected_rows: number;
+  expanded_instances: number;
+}
+
+export interface LatestRelationRequest {
+  [key: string]: unknown;
+  latest_by: LatestBy;
+  scan: LatestScanBudget;
+  filters?: TurbopufferFilter;
+  aggregate_by: Record<string, unknown>;
+  grouped?: Record<string, LatestGroupedPlan>;
+}
+
+export interface LatestRelationResponse {
+  [key: string]: unknown;
+  aggregations: Record<string, unknown>;
+  relation: LatestRelationMetadata;
+  grouped?: Record<string, LatestGroupPage>;
+}
+
 export interface TurbopufferQueryRequest {
   [key: string]: unknown;
   filters?: TurbopufferFilter;
@@ -524,6 +1037,7 @@ export interface TurbopufferQueryRequest {
 
 export interface TurbopufferQueryResponse {
   [key: string]: unknown;
+  relation?: LatestRelationMetadata;
   rows?: Record<string, unknown>[];
   aggregations?: Record<string, unknown>;
   aggregation_groups?: Record<string, unknown>[];
@@ -834,6 +1348,8 @@ export interface NamespaceList {
 export interface NamespaceListEntry {
   [key: string]: unknown;
   name: string;
+  title?: string;
+  description?: string;
   row_count?: number | null;
   size_bytes?: number | null;
   stable_as_of_ms?: number | null;
@@ -880,8 +1396,30 @@ export interface NamespaceMetadata {
   layer?: NamespaceMetadataLayer;
 }
 
+export interface NamespaceFieldStats {
+  [key: string]: unknown;
+  as_of?: number | null;
+  rows?: number | null;
+  fields?: Record<string, FieldStat>;
+  untracked?: string[];
+}
+
+export interface FieldStat {
+  [key: string]: unknown;
+  missing: number;
+  distinct: Record<string, unknown>;
+  min?: number;
+  max?: number;
+  top?: Record<string, unknown>[];
+  state: "exact" | "approximate";
+  approximate_since?: number;
+}
+
 export interface NamespaceMetadataLayer {
   [key: string]: unknown;
+  title?: string;
+  description?: string;
+  field_stats?: NamespaceFieldStats;
   stable_as_of?: number | null;
   is_stable?: boolean;
   indexed?: boolean | null;
@@ -916,6 +1454,7 @@ export interface QueryRequest {
   as_of?: number;
   between?: number[];
   include_attributes?: boolean | string[];
+  collapse?: CollapseRequest;
   include_leg_breakdown?: boolean;
   cursor?: string;
   rank_by?: TurbopufferRankBy;
@@ -930,6 +1469,7 @@ export interface FederatedQueryRequest {
   as_of?: number;
   between?: number[];
   include_attributes?: boolean | string[];
+  collapse?: CollapseRequest;
   include_leg_breakdown?: boolean;
   cursor?: string;
   rank_by?: TurbopufferRankBy;
@@ -1026,12 +1566,177 @@ export interface QueryResponse {
   next_cursor?: string | null;
   hybrid?: HybridEcho;
   routing?: RoutingEcho;
+  groups?: CollapseGroup[];
+  collapse?: Record<string, unknown>;
+}
+
+export interface CollapseRequest {
+  [key: string]: unknown;
+  by: string | string[];
+  expansion?: number;
+  missing?: "own" | "together" | "drop" | Record<string, unknown>;
+}
+
+export interface CollapseGroup {
+  [key: string]: unknown;
+  key: unknown;
+  by: string | null;
+  rows: Record<string, unknown>[];
+}
+
+export interface SearchRequest {
+  [key: string]: unknown;
+  query: string;
+  top_k?: number;
+  filters?: TurbopufferFilter;
+  include_attributes?: boolean | string[];
+  pool?: number;
+  embed?: SearchEmbedOptions;
+  text?: SearchTextOptions;
+  rerank?: boolean | SearchRerankOptions;
+  explain?: boolean;
+  collapse?: CollapseRequest;
+}
+
+export interface SearchEmbedOptions {
+  [key: string]: unknown;
+  attribute?: string;
+}
+
+export interface SearchTextOptions {
+  [key: string]: unknown;
+  fuzziness?: "auto" | number;
+  stopwords?: "en" | boolean | string[];
+}
+
+export interface SearchRerankOptions {
+  [key: string]: unknown;
+  provider?: "jev";
+  threshold?: number;
+  attributes?: string[];
+  docs_per_call?: number;
+  max_chars?: number;
+  question?: "generic-1";
+  required?: boolean;
+}
+
+export interface SearchResponse {
+  [key: string]: unknown;
+  rows: SearchRow[];
+  groups?: SearchCollapseGroup[];
+  collapse?: Record<string, unknown>;
+  routing: SearchRoutingEcho;
+  plan: SearchPlanEcho;
+  hybrid: SearchHybridEcho;
+  rerank: SearchRerankEcho;
+  performance: SearchPerformance;
+}
+
+export interface SearchCollapseGroup {
+  [key: string]: unknown;
+  key: unknown;
+  by: string | null;
+  rows: SearchRow[];
+}
+
+export interface SearchRow {
+  [key: string]: unknown;
+  id: unknown;
+  score: number;
+  attributes: Record<string, unknown>;
+  explain?: SearchRowExplain;
+}
+
+export interface SearchRowExplain {
+  [key: string]: unknown;
+  features: SearchL1Features;
+  contributions: SearchL1Features;
+  l1_score: number;
+  legs: Record<string, unknown>[];
+}
+
+export interface SearchL1Features {
+  [key: string]: unknown;
+  rrf_sum: number;
+  fetch_count_30d?: number;
+  age_seconds?: number;
+}
+
+export interface SearchRoutingEcho {
+  [key: string]: unknown;
+  route: "hybrid_text" | "semantic" | "fused";
+  policy: string;
+  tokens: number;
+  executed: boolean;
+  advisory: boolean;
+}
+
+export interface SearchPlanEcho {
+  [key: string]: unknown;
+  executed: boolean;
+  reason?: string;
+}
+
+export interface SearchHybridEcho {
+  [key: string]: unknown;
+  tokens: string[];
+  tokens_dropped: number;
+  stopwords: unknown;
+  stopwords_dropped: string[];
+  fuzziness: unknown;
+  fuzziness_clamped?: boolean;
+  rank_constant: number;
+  per_leg_limit: number;
+  legs: SearchLegEcho[];
+  dropped_legs: number;
+  threads?: number;
+  surfaced: boolean;
+}
+
+export interface SearchLegEcho {
+  [key: string]: unknown;
+  label: string;
+  kind: "ann" | "bm25" | "fuzzy";
+  attribute?: string;
+  rows: number;
+}
+
+export interface SearchRerankEcho {
+  [key: string]: unknown;
+  provider: string;
+  model?: string;
+  question: string;
+  executed: boolean;
+  reason?: "disabled" | "empty_pool" | "provider_error" | "timeout" | "rate_limited" | "queue_timeout";
+  pool: number;
+  calls: number;
+  docs_per_call: number;
+  threshold: number;
+  pruned: number;
+  input_tokens: number;
+  latency_ms: number;
+}
+
+export interface SearchPerformance {
+  [key: string]: unknown;
+  embedding_tokens?: number;
+  embedding_ms?: number;
+  legs_ms: number;
+  fuse_ms: number;
+  l1_ms: number;
+  rerank_ms: number;
+  total_ms: number;
 }
 
 export interface Error {
   [key: string]: unknown;
+  reason?: "stale_claim" | "claim_not_owned" | "prepared_receipt_mismatch" | "prepared_source_changed" | "prepared_owner_changed" | "ownership_lost_before_ack" | "source_absent";
+  disposition?: "reclaim" | "discard" | "stop";
   error: string;
   message: string;
+  upstream_status?: number;
+  upstream_category?: "validation" | "rate_limited" | "unavailable" | "timeout" | "unknown";
+  retryable?: boolean;
   feature?: string;
 }
 
@@ -1290,7 +1995,25 @@ export interface RestWarehouseAuth {
   [key: string]: unknown;
   "in": "query" | "header";
   name: string;
+  secretRef?: WarehouseSecretRef;
+  prefix?: string;
+  login?: RestWarehouseLogin;
+}
+
+export interface RestWarehouseLogin {
+  [key: string]: unknown;
+  path: string;
+  body: Record<string, unknown>;
   secretRef: WarehouseSecretRef;
+  tokenPath: string;
+  expiresInPath?: string;
+  refresh?: RestWarehouseRefresh;
+}
+
+export interface RestWarehouseRefresh {
+  [key: string]: unknown;
+  path: string;
+  body: Record<string, unknown>;
 }
 
 export interface RestWarehouseRateLimit {
@@ -1340,7 +2063,7 @@ export interface WarehouseList {
 
 export interface ApiKeyEntitlement {
   [key: string]: unknown;
-  scopes?: ("read" | "write" | "admin")[];
+  scopes?: ("read" | "write" | "admin" | "mint")[];
   namespaces?: string[];
   claims?: string[];
 }
