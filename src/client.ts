@@ -1,3 +1,4 @@
+import { prepareWrite } from "./vectors.js";
 import type * as Models from "./models.js";
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -359,6 +360,19 @@ export class Hevlayer {
   }
 
 
+  async completeBlobUpload(namespace_: string, uploadId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.BlobPutResponse>;
+  async completeBlobUpload(namespace_: string, uploadId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.BlobPutResponse>>;
+  async completeBlobUpload(namespace_: string, uploadId: string, opts: RequestOptions = {}): Promise<Models.BlobPutResponse | LayerResponse<Models.BlobPutResponse>> {
+    return this.requestJson<Models.BlobPutResponse>({
+      method: "POST",
+      path: "/v1/namespaces/" + encodeURIComponent(String(namespace_)) + "/blobs/uploads/" + encodeURIComponent(String(uploadId)) + "/complete",
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.BlobPutResponse | LayerResponse<Models.BlobPutResponse>>;
+  }
+
+
   async completeUdfItems(udfId: string, body: Models.UdfCompleteRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UdfItemsResponse>;
   async completeUdfItems(udfId: string, body: Models.UdfCompleteRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UdfItemsResponse>>;
   async completeUdfItems(udfId: string, body: Models.UdfCompleteRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.UdfItemsResponse | LayerResponse<Models.UdfItemsResponse>> {
@@ -370,6 +384,20 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.UdfItemsResponse | LayerResponse<Models.UdfItemsResponse>>;
+  }
+
+
+  async connectGraph(namespace_: string, graph: string, body: Models.GraphQuery | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphResult>;
+  async connectGraph(namespace_: string, graph: string, body: Models.GraphQuery | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphResult>>;
+  async connectGraph(namespace_: string, graph: string, body: Models.GraphQuery | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphResult | LayerResponse<Models.GraphResult>> {
+    return this.requestJson<Models.GraphResult>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/connect",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphResult | LayerResponse<Models.GraphResult>>;
   }
 
 
@@ -389,6 +417,48 @@ export class Hevlayer {
   }
 
 
+  async createArchiveExport(body: Models.ArchiveExportRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.ArchiveRun>;
+  async createArchiveExport(body: Models.ArchiveExportRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.ArchiveRun>>;
+  async createArchiveExport(body: Models.ArchiveExportRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>> {
+    return this.requestJson<Models.ArchiveRun>({
+      method: "POST",
+      path: "/v1/control/archive/exports",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>>;
+  }
+
+
+  async createArchiveRestore(body: Models.ArchiveRestoreRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.ArchiveRun>;
+  async createArchiveRestore(body: Models.ArchiveRestoreRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.ArchiveRun>>;
+  async createArchiveRestore(body: Models.ArchiveRestoreRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>> {
+    return this.requestJson<Models.ArchiveRun>({
+      method: "POST",
+      path: "/v1/control/archive/restores",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>>;
+  }
+
+
+  async createBlobUpload(namespace_: string, body: Models.BlobUploadSpec | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.BlobUploadGrant>;
+  async createBlobUpload(namespace_: string, body: Models.BlobUploadSpec | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.BlobUploadGrant>>;
+  async createBlobUpload(namespace_: string, body: Models.BlobUploadSpec | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.BlobUploadGrant | LayerResponse<Models.BlobUploadGrant>> {
+    return this.requestJson<Models.BlobUploadGrant>({
+      method: "POST",
+      path: "/v1/namespaces/" + encodeURIComponent(String(namespace_)) + "/blobs/uploads",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.BlobUploadGrant | LayerResponse<Models.BlobUploadGrant>>;
+  }
+
+
   async createCheckpoint(namespace_: string, body: Models.CreateCheckpointRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.Checkpoint>;
   async createCheckpoint(namespace_: string, body: Models.CreateCheckpointRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.Checkpoint>>;
   async createCheckpoint(namespace_: string, body: Models.CreateCheckpointRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.Checkpoint | LayerResponse<Models.Checkpoint>> {
@@ -400,6 +470,20 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.Checkpoint | LayerResponse<Models.Checkpoint>>;
+  }
+
+
+  async createCollection(body: Models.CreateCollectionRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.CreateCollectionResponse>;
+  async createCollection(body: Models.CreateCollectionRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CreateCollectionResponse>>;
+  async createCollection(body: Models.CreateCollectionRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.CreateCollectionResponse | LayerResponse<Models.CreateCollectionResponse>> {
+    return this.requestJson<Models.CreateCollectionResponse>({
+      method: "POST",
+      path: "/collections/_create",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CreateCollectionResponse | LayerResponse<Models.CreateCollectionResponse>>;
   }
 
 
@@ -470,6 +554,33 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.GetUdfResponse | LayerResponse<Models.GetUdfResponse>>;
+  }
+
+
+  async deleteCollection(body: Models.DeleteCollectionRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.DeleteCollectionResponse>;
+  async deleteCollection(body: Models.DeleteCollectionRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.DeleteCollectionResponse>>;
+  async deleteCollection(body: Models.DeleteCollectionRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.DeleteCollectionResponse | LayerResponse<Models.DeleteCollectionResponse>> {
+    return this.requestJson<Models.DeleteCollectionResponse>({
+      method: "POST",
+      path: "/collections/_delete",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.DeleteCollectionResponse | LayerResponse<Models.DeleteCollectionResponse>>;
+  }
+
+
+  async deleteGraphLink(namespace_: string, graph: string, link: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphDeleteResult>;
+  async deleteGraphLink(namespace_: string, graph: string, link: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphDeleteResult>>;
+  async deleteGraphLink(namespace_: string, graph: string, link: string, opts: RequestOptions = {}): Promise<Models.GraphDeleteResult | LayerResponse<Models.GraphDeleteResult>> {
+    return this.requestJson<Models.GraphDeleteResult>({
+      method: "DELETE",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/links/" + encodeURIComponent(String(link)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphDeleteResult | LayerResponse<Models.GraphDeleteResult>>;
   }
 
 
@@ -579,6 +690,20 @@ export class Hevlayer {
   }
 
 
+  async expandGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphResult>;
+  async expandGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphResult>>;
+  async expandGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphResult | LayerResponse<Models.GraphResult>> {
+    return this.requestJson<Models.GraphResult>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/expand",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphResult | LayerResponse<Models.GraphResult>>;
+  }
+
+
   async explainTurbopufferQuery(namespace_: string, body: Models.TurbopufferQueryRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.TurbopufferExplainQueryResponse>;
   async explainTurbopufferQuery(namespace_: string, body: Models.TurbopufferQueryRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.TurbopufferExplainQueryResponse>>;
   async explainTurbopufferQuery(namespace_: string, body: Models.TurbopufferQueryRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.TurbopufferExplainQueryResponse | LayerResponse<Models.TurbopufferExplainQueryResponse>> {
@@ -590,6 +715,20 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.TurbopufferExplainQueryResponse | LayerResponse<Models.TurbopufferExplainQueryResponse>>;
+  }
+
+
+  async exportBundle(namespace_: string, body: Models.BundleRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.EdgeBundle>;
+  async exportBundle(namespace_: string, body: Models.BundleRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.EdgeBundle>>;
+  async exportBundle(namespace_: string, body: Models.BundleRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.EdgeBundle | LayerResponse<Models.EdgeBundle>> {
+    return this.requestJson<Models.EdgeBundle>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/bundle",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.EdgeBundle | LayerResponse<Models.EdgeBundle>>;
   }
 
 
@@ -636,6 +775,32 @@ export class Hevlayer {
   }
 
 
+  async getArchiveNamespace(namespace_: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.ArchiveNamespace>;
+  async getArchiveNamespace(namespace_: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.ArchiveNamespace>>;
+  async getArchiveNamespace(namespace_: string, opts: RequestOptions = {}): Promise<Models.ArchiveNamespace | LayerResponse<Models.ArchiveNamespace>> {
+    return this.requestJson<Models.ArchiveNamespace>({
+      method: "GET",
+      path: "/v1/control/archive/namespaces/" + encodeURIComponent(String(namespace_)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.ArchiveNamespace | LayerResponse<Models.ArchiveNamespace>>;
+  }
+
+
+  async getArchiveRun(namespace_: string, runId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.ArchiveRun>;
+  async getArchiveRun(namespace_: string, runId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.ArchiveRun>>;
+  async getArchiveRun(namespace_: string, runId: string, opts: RequestOptions = {}): Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>> {
+    return this.requestJson<Models.ArchiveRun>({
+      method: "GET",
+      path: "/v1/control/archive/namespaces/" + encodeURIComponent(String(namespace_)) + "/runs/" + encodeURIComponent(String(runId)),
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.ArchiveRun | LayerResponse<Models.ArchiveRun>>;
+  }
+
+
   async getBlob(namespace_: string, sha256: string, opts?: RequestOptions & { withPerf?: false }): Promise<Uint8Array>;
   async getBlob(namespace_: string, sha256: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Uint8Array>>;
   async getBlob(namespace_: string, sha256: string, opts: RequestOptions = {}): Promise<Uint8Array | LayerResponse<Uint8Array>> {
@@ -659,6 +824,32 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.Checkpoint | LayerResponse<Models.Checkpoint>>;
+  }
+
+
+  async getCollectionSchema(collection: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.CollectionSchema>;
+  async getCollectionSchema(collection: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CollectionSchema>>;
+  async getCollectionSchema(collection: string, opts: RequestOptions = {}): Promise<Models.CollectionSchema | LayerResponse<Models.CollectionSchema>> {
+    return this.requestJson<Models.CollectionSchema>({
+      method: "GET",
+      path: "/collections/" + encodeURIComponent(String(collection)) + "/_schema",
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CollectionSchema | LayerResponse<Models.CollectionSchema>>;
+  }
+
+
+  async getCollectionStats(collection: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.CollectionStatsResponse>;
+  async getCollectionStats(collection: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CollectionStatsResponse>>;
+  async getCollectionStats(collection: string, opts: RequestOptions = {}): Promise<Models.CollectionStatsResponse | LayerResponse<Models.CollectionStatsResponse>> {
+    return this.requestJson<Models.CollectionStatsResponse>({
+      method: "GET",
+      path: "/collections/" + encodeURIComponent(String(collection)) + "/_stats",
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CollectionStatsResponse | LayerResponse<Models.CollectionStatsResponse>>;
   }
 
 
@@ -1139,6 +1330,19 @@ export class Hevlayer {
   }
 
 
+  async listCollections(opts?: RequestOptions & { withPerf?: false }): Promise<Models.CollectionList>;
+  async listCollections(opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CollectionList>>;
+  async listCollections(opts: RequestOptions = {}): Promise<Models.CollectionList | LayerResponse<Models.CollectionList>> {
+    return this.requestJson<Models.CollectionList>({
+      method: "GET",
+      path: "/collections",
+      params: undefined,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CollectionList | LayerResponse<Models.CollectionList>>;
+  }
+
+
   async listKeys(opts?: ListKeysOptions & { withPerf?: false }): Promise<Models.ApiKeyList>;
   async listKeys(opts: ListKeysOptions & { withPerf: true }): Promise<LayerResponse<Models.ApiKeyList>>;
   async listKeys(opts: ListKeysOptions = {}): Promise<Models.ApiKeyList | LayerResponse<Models.ApiKeyList>> {
@@ -1434,6 +1638,48 @@ export class Hevlayer {
   }
 
 
+  async provisionWorkIdentityWorkspace(body: Models.WorkIdentityWorkspace | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.WorkIdentityWorkspace>;
+  async provisionWorkIdentityWorkspace(body: Models.WorkIdentityWorkspace | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.WorkIdentityWorkspace>>;
+  async provisionWorkIdentityWorkspace(body: Models.WorkIdentityWorkspace | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.WorkIdentityWorkspace | LayerResponse<Models.WorkIdentityWorkspace>> {
+    return this.requestJson<Models.WorkIdentityWorkspace>({
+      method: "POST",
+      path: "/v1/work-identity/workspaces",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.WorkIdentityWorkspace | LayerResponse<Models.WorkIdentityWorkspace>>;
+  }
+
+
+  async publishGitRevisions(body: Models.GitRevisionSet | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GitSnapshotResponse>;
+  async publishGitRevisions(body: Models.GitRevisionSet | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GitSnapshotResponse>>;
+  async publishGitRevisions(body: Models.GitRevisionSet | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GitSnapshotResponse | LayerResponse<Models.GitSnapshotResponse>> {
+    return this.requestJson<Models.GitSnapshotResponse>({
+      method: "POST",
+      path: "/v2/git/revisions",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GitSnapshotResponse | LayerResponse<Models.GitSnapshotResponse>>;
+  }
+
+
+  async publishGitSnapshot(body: Models.GitSnapshotRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GitSnapshotResponse>;
+  async publishGitSnapshot(body: Models.GitSnapshotRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GitSnapshotResponse>>;
+  async publishGitSnapshot(body: Models.GitSnapshotRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GitSnapshotResponse | LayerResponse<Models.GitSnapshotResponse>> {
+    return this.requestJson<Models.GitSnapshotResponse>({
+      method: "POST",
+      path: "/v2/git/snapshots",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GitSnapshotResponse | LayerResponse<Models.GitSnapshotResponse>>;
+  }
+
+
   async putBlob(namespace_: string, body: Uint8Array | ArrayBuffer | Blob, opts?: PutBlobOptions & { withPerf?: false }): Promise<Models.BlobPutResponse>;
   async putBlob(namespace_: string, body: Uint8Array | ArrayBuffer | Blob, opts: PutBlobOptions & { withPerf: true }): Promise<LayerResponse<Models.BlobPutResponse>>;
   async putBlob(namespace_: string, body: Uint8Array | ArrayBuffer | Blob, opts: PutBlobOptions = {}): Promise<Models.BlobPutResponse | LayerResponse<Models.BlobPutResponse>> {
@@ -1448,6 +1694,34 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.BlobPutResponse | LayerResponse<Models.BlobPutResponse>>;
+  }
+
+
+  async putGraph(namespace_: string, graph: string, body: Models.GraphConfig | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphConfig>;
+  async putGraph(namespace_: string, graph: string, body: Models.GraphConfig | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphConfig>>;
+  async putGraph(namespace_: string, graph: string, body: Models.GraphConfig | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphConfig | LayerResponse<Models.GraphConfig>> {
+    return this.requestJson<Models.GraphConfig>({
+      method: "PUT",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)),
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphConfig | LayerResponse<Models.GraphConfig>>;
+  }
+
+
+  async putGraphLink(namespace_: string, graph: string, link: string, body: Models.GraphLink | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphCitedLink>;
+  async putGraphLink(namespace_: string, graph: string, link: string, body: Models.GraphLink | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphCitedLink>>;
+  async putGraphLink(namespace_: string, graph: string, link: string, body: Models.GraphLink | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphCitedLink | LayerResponse<Models.GraphCitedLink>> {
+    return this.requestJson<Models.GraphCitedLink>({
+      method: "PUT",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/links/" + encodeURIComponent(String(link)),
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphCitedLink | LayerResponse<Models.GraphCitedLink>>;
   }
 
 
@@ -1679,6 +1953,20 @@ export class Hevlayer {
   }
 
 
+  async resolveGraphReference(namespace_: string, graph: string, body: Models.GraphReferenceRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphDocumentRef>;
+  async resolveGraphReference(namespace_: string, graph: string, body: Models.GraphReferenceRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphDocumentRef>>;
+  async resolveGraphReference(namespace_: string, graph: string, body: Models.GraphReferenceRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphDocumentRef | LayerResponse<Models.GraphDocumentRef>> {
+    return this.requestJson<Models.GraphDocumentRef>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/references",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphDocumentRef | LayerResponse<Models.GraphDocumentRef>>;
+  }
+
+
   async resumeUdf(udfId: string, opts?: RequestOptions & { withPerf?: false }): Promise<Models.Udf>;
   async resumeUdf(udfId: string, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.Udf>>;
   async resumeUdf(udfId: string, opts: RequestOptions = {}): Promise<Models.Udf | LayerResponse<Models.Udf>> {
@@ -1719,6 +2007,49 @@ export class Hevlayer {
   }
 
 
+  async searchCollection(collection: string, body: Models.SearchCollectionRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.CollectionSearchBatch | Models.CollectionSearchBatch[]>;
+  async searchCollection(collection: string, body: Models.SearchCollectionRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.CollectionSearchBatch | Models.CollectionSearchBatch[]>>;
+  async searchCollection(collection: string, body: Models.SearchCollectionRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.CollectionSearchBatch | Models.CollectionSearchBatch[] | LayerResponse<Models.CollectionSearchBatch | Models.CollectionSearchBatch[]>> {
+    return this.requestJson<Models.CollectionSearchBatch | Models.CollectionSearchBatch[]>({
+      method: "POST",
+      path: "/collections/" + encodeURIComponent(String(collection)) + "/_search",
+      params: undefined,
+        body: body,
+        headers: { Accept: "application/json" },
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.CollectionSearchBatch | Models.CollectionSearchBatch[] | LayerResponse<Models.CollectionSearchBatch | Models.CollectionSearchBatch[]>>;
+  }
+
+
+  async searchGit(body: Models.GitSearchRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GitSearchResponse>;
+  async searchGit(body: Models.GitSearchRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GitSearchResponse>>;
+  async searchGit(body: Models.GitSearchRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GitSearchResponse | LayerResponse<Models.GitSearchResponse>> {
+    return this.requestJson<Models.GitSearchResponse>({
+      method: "POST",
+      path: "/v2/git/search",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GitSearchResponse | LayerResponse<Models.GitSearchResponse>>;
+  }
+
+
+  async searchGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.GraphResult>;
+  async searchGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.GraphResult>>;
+  async searchGraph(namespace_: string, graph: string, body: Models.GraphExpandRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.GraphResult | LayerResponse<Models.GraphResult>> {
+    return this.requestJson<Models.GraphResult>({
+      method: "POST",
+      path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)) + "/graphs/" + encodeURIComponent(String(graph)) + "/search",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.GraphResult | LayerResponse<Models.GraphResult>>;
+  }
+
+
   async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.SearchResponse>;
   async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.SearchResponse>>;
   async searchNamespace(namespace_: string, body: Models.SearchRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.SearchResponse | LayerResponse<Models.SearchResponse>> {
@@ -1744,6 +2075,34 @@ export class Hevlayer {
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.DocumentsStageResponse | LayerResponse<Models.DocumentsStageResponse>>;
+  }
+
+
+  async updateCollection(collection: string, body: Models.UpdateCollectionRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UpdateCollectionResponse>;
+  async updateCollection(collection: string, body: Models.UpdateCollectionRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UpdateCollectionResponse>>;
+  async updateCollection(collection: string, body: Models.UpdateCollectionRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.UpdateCollectionResponse | LayerResponse<Models.UpdateCollectionResponse>> {
+    return this.requestJson<Models.UpdateCollectionResponse>({
+      method: "POST",
+      path: "/collections/" + encodeURIComponent(String(collection)) + "/_update",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.UpdateCollectionResponse | LayerResponse<Models.UpdateCollectionResponse>>;
+  }
+
+
+  async updateCollectionSchema(collection: string, body: Models.CollectionSchema | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.UpdateCollectionSchemaResponse>;
+  async updateCollectionSchema(collection: string, body: Models.CollectionSchema | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.UpdateCollectionSchemaResponse>>;
+  async updateCollectionSchema(collection: string, body: Models.CollectionSchema | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.UpdateCollectionSchemaResponse | LayerResponse<Models.UpdateCollectionSchemaResponse>> {
+    return this.requestJson<Models.UpdateCollectionSchemaResponse>({
+      method: "POST",
+      path: "/collections/" + encodeURIComponent(String(collection)) + "/_schema",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.UpdateCollectionSchemaResponse | LayerResponse<Models.UpdateCollectionSchemaResponse>>;
   }
 
 
@@ -1789,6 +2148,20 @@ export class Hevlayer {
   }
 
 
+  async verifyKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts?: RequestOptions & { withPerf?: false }): Promise<Models.VerifyKeyResponse>;
+  async verifyKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts: RequestOptions & { withPerf: true }): Promise<LayerResponse<Models.VerifyKeyResponse>>;
+  async verifyKey(body: Models.AuthenticateKeyRequest | Record<string, unknown>, opts: RequestOptions = {}): Promise<Models.VerifyKeyResponse | LayerResponse<Models.VerifyKeyResponse>> {
+    return this.requestJson<Models.VerifyKeyResponse>({
+      method: "POST",
+      path: "/v2/keys/verify",
+      params: undefined,
+        body: body,
+      withPerf: opts.withPerf === true,
+      signal: opts.signal,
+    }) as Promise<Models.VerifyKeyResponse | LayerResponse<Models.VerifyKeyResponse>>;
+  }
+
+
   async warmCache(namespace_: string, opts?: WarmCacheOptions & { withPerf?: false }): Promise<Models.WarmJob>;
   async warmCache(namespace_: string, opts: WarmCacheOptions & { withPerf: true }): Promise<LayerResponse<Models.WarmJob>>;
   async warmCache(namespace_: string, opts: WarmCacheOptions = {}): Promise<Models.WarmJob | LayerResponse<Models.WarmJob>> {
@@ -1811,7 +2184,7 @@ export class Hevlayer {
       method: "POST",
       path: "/v2/namespaces/" + encodeURIComponent(String(namespace_)),
       params: undefined,
-        body: body,
+        body: prepareWrite(body),
       withPerf: opts.withPerf === true,
       signal: opts.signal,
     }) as Promise<Models.TurbopufferWriteResponse | LayerResponse<Models.TurbopufferWriteResponse>>;

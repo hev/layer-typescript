@@ -1,7 +1,84 @@
-import { Hevlayer, HevlayerError, type FetchLike, type LayerResponse } from "../src/index.js";
+import { encodeVector, decodeVector, Hevlayer, HevlayerError, type FetchLike, type LayerResponse } from "../src/index.js";
 
 // @ts-ignore Node provides this built-in module at runtime; the generated package has no dev dependency on @types/node.
 const { test } = await import("node:test");
+
+test("collection methods use native routes and negotiate JSON search", async () => {
+  const replies: [string, string, unknown, unknown][] = [
+    ["GET", "/collections", undefined, { collections: ["products"] }],
+    ["POST", "/collections/_create", { name: "products" }, { name: "products", commit: "test:1" }],
+    ["GET", "/collections/products/_schema", undefined, { fields: { title: { type: "string" } } }],
+    ["POST", "/collections/products/_schema", { fields: {} }, { schema: { fields: {} }, commit: "test:2" }],
+    [
+      "POST", "/collections/products/_update", { docs: [{ id: "one" }], delete_ids: ["old"], commit: {} },
+      { status: "ok", commit: "test:3" },
+    ],
+    ["POST", "/collections/products/_search", { fields: ["id"] }, { docs: [{ id: "one" }] }],
+    ["POST", "/collections/products/_search", { batch_size: 1 }, [{ docs: [{ id: "one" }] }, { docs: [{ id: "two" }] }]],
+    ["GET", "/collections/products/_stats", undefined, { collections: [{ name: "products" }], totals: { live_docs: 1 } }],
+    ["POST", "/collections/_delete", { name: "products" }, { name: "products" }],
+  ];
+  const client = new Hevlayer({ baseUrl: "https://unit.test", fetch: async (url, init) => {
+    const [method, path, body, result] = replies.shift()!;
+    assertEqual(init?.method, method);
+    assertEqual(new URL(String(url)).pathname, path);
+    if (path.endsWith("/_search")) {
+      assertEqual(new Headers(init?.headers).get("Accept"), "application/json");
+    }
+    if (body !== undefined) {
+      assertEqual(new Headers(init?.headers).get("Content-Type"), "application/json");
+      assertDeepEqual(JSON.parse(String(init?.body)), body);
+    }
+    return jsonResponse(result);
+  } });
+  assertDeepEqual((await client.listCollections()).collections, ["products"]);
+  assertEqual((await client.createCollection({ name: "products" })).commit, "test:1");
+  assertEqual((await client.getCollectionSchema("products")).fields?.title.type, "string");
+  assertEqual((await client.updateCollectionSchema("products", { fields: {} })).commit, "test:2");
+  assertEqual((await client.updateCollection("products", { docs: [{ id: "one" }], delete_ids: ["old"], commit: {} })).status, "ok");
+  const single = await client.searchCollection("products", { fields: ["id"] });
+  assertOk(!Array.isArray(single) && single.docs?.[0]?.id === "one");
+  const batches = await client.searchCollection("products", { batch_size: 1 });
+  assertOk(Array.isArray(batches) && batches[1]?.docs?.[0]?.id === "two");
+  assertEqual((await client.getCollectionStats("products")).totals.live_docs, 1);
+  assertEqual((await client.deleteCollection({ name: "products" })).name, "products");
+  assertEqual(replies.length, 0);
+});
+
+test("dense vectors encode only on upsert and preserve retry inputs", async () => {
+  const pair = [1, -2];
+  const encoded = "AACAPwAAAMA=";
+  assertEqual(encodeVector(pair), encoded);
+  assertDeepEqual([...decodeVector(encoded)], pair);
+  assertDeepEqual([...decodeVector("ADwAwA==", "f16")], pair);
+  assertDeepEqual([...decodeVector("Af4=", "i8")], pair);
+  const sent: unknown[] = [];
+  const client = new Hevlayer({ baseUrl: "https://unit.test", apiKey: "test", fetch: async (_, init) => {
+    sent.push(JSON.parse(String(init?.body)));
+    return jsonResponse({ status: "OK", rows_affected: 1, billing: {} });
+  } });
+  const typed = new Float32Array(pair);
+  const schema = { a: { ann: true }, b: { ann: {} }, tags: { ann: false }, many: { ann: true, type: "[2]f32[]" } };
+  const row = { vector: typed, a: new Int16Array(pair), b: pair, tags: pair, many: pair };
+  const columns = { vector: [typed, null, [], encoded, [typed]], a: [pair], b: pair, tags: [pair], many: [pair] };
+  const body = {
+    schema, upsert_rows: [row, { vector: [typed] }, { vector: encoded }], upsert_columns: columns,
+    patch_rows: [{ vector: typed, a: pair }], patch_columns: { a: [typed], vector: [pair] },
+  };
+  const before = structuredClone(body);
+  await client.writeNamespace("ns", body);
+  await client.writeNamespace("ns", body);
+  assertDeepEqual(body, before);
+  const expected = {
+    schema, upsert_rows: [{ ...row, vector: encoded, a: encoded, b: encoded }, { vector: [pair] }, { vector: encoded }],
+    upsert_columns: { ...columns, vector: [encoded, null, [], encoded, [pair]], a: [encoded] },
+    patch_rows: [{ vector: pair, a: pair }], patch_columns: { a: [pair], vector: [pair] },
+  };
+  assertDeepEqual(sent, [expected, expected]);
+  const arrays = { schema: { vector: { type: "[2]f32[]", ann: true } }, upsert_columns: { vector: [pair] } };
+  await client.writeNamespace("ns", arrays);
+  assertDeepEqual(sent.pop(), arrays);
+});
 
 test("typed latest relation preserves ordering, budgets and observed consistency", async () => {
   const fetch: FetchLike = async (input,init) => {
@@ -37,9 +114,13 @@ test("core operations use the generated surface", async () => {
       return jsonResponse({ id: "doc-1", attributes: { title: "Boot", price: 10 } }, { headers: { "x-layer-cache": "hit" } });
     }
     if (method === "POST" && url.pathname === "/v2/namespaces/ns/query") {
-      seen.add("queryNamespace");
-      assertEqual(headers.get("x-hevlayer-search-query"), "boots");
-      assertEqual(headers.get("x-hevlayer-tags"), "app:shop,surface:store");
+      if (body?.rank_by?.[0] === "vectors") {
+        seen.add("queryMultivectorNamespace");
+      } else {
+        seen.add("queryNamespace");
+        assertEqual(headers.get("x-hevlayer-search-query"), "boots");
+        assertEqual(headers.get("x-hevlayer-tags"), "app:shop,surface:store");
+      }
       return jsonResponse({ rows: [{ id: "doc-1", "$dist": 0.1, title: "Boot" }] }, { headers: { "x-layer-stable-as-of": "42" } });
     }
     if (method === "GET" && url.pathname === "/v2/namespaces/ns/search-history") {
@@ -55,6 +136,9 @@ test("core operations use the generated surface", async () => {
       } else if (body.patch_rows) {
         seen.add("writeNamespace");
         assertEqual(body.patch_rows[0].id, "doc-3");
+      } else if (body.upsert_rows?.[0]?.vectors) {
+        seen.add("writeMultivectorNamespace");
+        assertDeepEqual(body.upsert_rows[0].vectors, [[0.1, 0.2], [0.3, 0.4]]);
       } else {
         seen.add("writeNamespace");
         assertOk(Boolean(body.upsert_rows));
@@ -165,6 +249,10 @@ test("core operations use the generated surface", async () => {
 
   const write = await client.writeNamespace("ns", { upsert_rows: [{ id: "doc-1", vector: [0.1, 0.2] }] });
   assertEqual(write.status, "OK");
+  const mvWrite = await client.writeNamespace("ns", { upsert_rows: [{ id: "doc-mv", vectors: [[0.1, 0.2], [0.3, 0.4]] }] });
+  assertEqual(mvWrite.status, "OK");
+  const mvQuery = await client.queryNamespace("ns", { rank_by: ["vectors", "ANN", [[0.1, 0.2], [0.3, 0.4]]], top_k: 1 });
+  assertEqual(mvQuery.rows[0].id, "doc-1");
   await client.writeNamespace("ns", { patch_rows: [{ id: "doc-3", category: "Audio" }] });
   await client.branchNamespace("ns-branch", { branch_from_namespace: { source_namespace: "ns" } });
   await client.evaluateTurbopufferRecall("ns", { num: 5, top_k: 10 });
@@ -193,7 +281,7 @@ test("core operations use the generated surface", async () => {
   await client.deletePipeline("p1");
   await client.deleteNamespace("old-products");
 
-  for (const key of ["fetchDocument", "queryNamespace", "listSearchHistory", "writeNamespace", "branchNamespace", "recall", "createSnapshot", "getSnapshotJob", "createPipelineConflict", "listPipelines", "releaseDocuments", "failDocuments", "completeDocuments", "writeSingleVector", "writeSingleMultivector", "patchColumns", "warmNamespace", "createScan", "getScan", "queryMetrics", "queryMetricsRange", "deleteScan", "deletePipeline", "deleteNamespace"]) {
+  for (const key of ["fetchDocument", "queryNamespace", "queryMultivectorNamespace", "listSearchHistory", "writeNamespace", "writeMultivectorNamespace", "branchNamespace", "recall", "createSnapshot", "getSnapshotJob", "createPipelineConflict", "listPipelines", "releaseDocuments", "failDocuments", "completeDocuments", "writeSingleVector", "writeSingleMultivector", "patchColumns", "warmNamespace", "createScan", "getScan", "queryMetrics", "queryMetricsRange", "deleteScan", "deletePipeline", "deleteNamespace"]) {
     assertOk(seen.has(key), "operation was not exercised: " + key);
   }
 });
@@ -215,6 +303,40 @@ test("namespace metadata sends field stats parameters only when asked", async ()
   const stats = await client.getNamespaceMetadata("ns", { fieldStats: true, fieldStatsTop: 5 });
   assertEqual(stats.layer?.field_stats?.fields?.kind?.distinct.value, 1);
   assertDeepEqual(queries, ["", "?field_stats=true&field_stats_top=5"]);
+});
+
+test("conditional write operations pass condition keys through", async () => {
+  const bodies: Record<string, unknown>[] = [];
+  const fetch: FetchLike = async (_input, init) => {
+    const body = JSON.parse(String(init?.body));
+    bodies.push(body);
+    return new Response(
+      JSON.stringify({ status: "OK", rows_affected: 1, billing: {} }),
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  };
+  const client = new Hevlayer({ baseUrl: "https://unit.test", apiKey: "test-key", fetch });
+
+  // upsert_condition with $ref_new.
+  await client.writeNamespace("ns", {
+    upsert_rows: [{ id: "r1", version: 3 }],
+    upsert_condition: ["version", "Lt", { $ref_new: "version" }],
+  });
+  assertOk(bodies[0].upsert_condition, "upsert_condition must be in request");
+
+  // patch_condition.
+  await client.writeNamespace("ns", {
+    patch_rows: [{ id: "r1", version: 10 }],
+    patch_condition: ["version", "Lt", { $ref_new: "version" }],
+  });
+  assertOk(bodies[1].patch_condition, "patch_condition must be in request");
+
+  // delete_condition.
+  await client.writeNamespace("ns", {
+    deletes: ["r1", "r2"],
+    delete_condition: ["version", "Gte", 5],
+  });
+  assertOk(bodies[2].delete_condition, "delete_condition must be in request");
 });
 
 function jsonResponse(body: unknown, options: { status?: number; headers?: Record<string, string> } = {}): Response {

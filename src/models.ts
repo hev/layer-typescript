@@ -12,6 +12,289 @@ export type TurbopufferRankBy =
   | JSONValue[]
   | Record<string, JSONValue>;
 
+export type LuxirCollectionName = string;
+
+export interface CollectionList {
+  [key: string]: unknown;
+  collections: string[];
+}
+
+export interface CollectionSchema {
+  [key: string]: unknown;
+  fields?: Record<string, CollectionField>;
+  templates?: Record<string, CollectionField>;
+  stored_resources?: Record<string, Record<string, unknown>>;
+}
+
+export type CollectionField = Record<string, unknown>;
+
+export interface CreateCollectionRequest {
+  [key: string]: unknown;
+  name: LuxirCollectionName;
+  schema?: CollectionSchema;
+  wait_for_replicas?: CollectionReplicaRequirement;
+  wait_for_replicas_timeout_ms?: number;
+}
+
+export interface CreateCollectionResponse {
+  [key: string]: unknown;
+  name: string;
+  commit: string;
+  replicas?: CollectionReplicaResult;
+}
+
+export interface DeleteCollectionRequest {
+  [key: string]: unknown;
+  name: LuxirCollectionName;
+}
+
+export interface DeleteCollectionResponse {
+  [key: string]: unknown;
+  name: string;
+}
+
+export interface UpdateCollectionSchemaResponse {
+  [key: string]: unknown;
+  schema: CollectionSchema;
+  commit: string;
+  replicas?: CollectionReplicaResult;
+}
+
+export type CollectionReplicaRequirement = number | "all";
+
+export interface CollectionReplicaResult {
+  [key: string]: unknown;
+  wanted?: number;
+  serving?: number;
+  outcome?: "satisfied" | "timed_out" | "cancelled";
+}
+
+export interface UpdateCollectionRequest {
+  [key: string]: unknown;
+  request_id?: string;
+  docs?: CollectionDocument[];
+  delete_ids?: string[];
+  commit?: CollectionCommit;
+  field_map?: Record<string, string>;
+  allow_dups?: boolean;
+  all_or_none?: boolean;
+  return_ids?: boolean;
+  drop_unmapped?: boolean;
+}
+
+export type CollectionDocument = Record<string, unknown>;
+
+export interface CollectionCommit {
+  [key: string]: unknown;
+  commit_within_ms?: number;
+  build_aux_indexes?: string[];
+  wait_for_merges?: boolean;
+  max_segments?: number;
+  wait_for_replicas?: CollectionReplicaRequirement;
+  wait_for_replicas_timeout_ms?: number;
+}
+
+export interface UpdateCollectionResponse {
+  [key: string]: unknown;
+  status: "ok" | "partial" | "error";
+  request_id?: string;
+  update_version?: number;
+  commit?: string;
+  replicas?: CollectionReplicaResult;
+  ids?: string[];
+  errors?: CollectionDocumentError[];
+  total_errors?: number;
+  error?: CollectionError;
+}
+
+export interface CollectionError {
+  [key: string]: unknown;
+  kind?: string;
+  code?: string;
+  message?: string;
+}
+
+export interface CollectionDocumentError {
+  [key: string]: unknown;
+  index?: number;
+  id?: string;
+  error?: CollectionError;
+}
+
+export interface SearchCollectionRequest {
+  [key: string]: unknown;
+  query?: CollectionQuery;
+  filter?: TurbopufferFilter;
+  fields?: string[];
+  limit?: number;
+  offset?: number;
+  count_limit?: number;
+  sort?: unknown;
+  batch_size?: number;
+  get_scores?: boolean;
+  min_score?: number;
+  document_format?: "default" | "rows" | "columns" | "adaptive";
+  ops?: Record<string, unknown>;
+  collapse?: Record<string, unknown>;
+  diversify?: Record<string, unknown>;
+  request_id?: string;
+  freshness_ms?: number;
+  min_commit?: string;
+  min_commit_timeout_ms?: number;
+  time_zone?: string;
+  flags?: string[];
+  profile?: boolean;
+  max_parallel?: number;
+}
+
+export type CollectionQuery = string | Record<string, unknown>;
+
+export interface CollectionSearchBatch {
+  [key: string]: unknown;
+  commit?: string;
+  request_id?: string;
+  docs?: CollectionDocument[];
+  columns?: Record<string, unknown>;
+  row_count?: number;
+  offset?: number;
+  found?: number | string;
+  found_gte?: boolean;
+  ops?: Record<string, unknown>;
+  more?: boolean;
+  error?: CollectionError;
+}
+
+export interface CollectionStatsResponse {
+  [key: string]: unknown;
+  collections: CollectionStatsEntry[];
+  totals: CollectionStatsTotals;
+  duration_seconds?: number;
+}
+
+export interface CollectionStatsEntry {
+  [key: string]: unknown;
+  name: string;
+  tenant?: string;
+  schema_gen?: number;
+  totals?: CollectionStatsTotals;
+  shards?: Record<string, unknown>[];
+}
+
+export type CollectionStatsTotals = Record<string, number>;
+
+export interface GraphConfig {
+  [key: string]: unknown;
+  namespaces: string[];
+}
+
+export interface GraphReferenceRequest {
+  [key: string]: unknown;
+  "namespace": string;
+  id: string;
+}
+
+export interface GraphDocumentRef {
+  [key: string]: unknown;
+  "namespace": string;
+  id: string;
+  revision: string;
+}
+
+export interface GraphLink {
+  [key: string]: unknown;
+  "from": GraphDocumentRef;
+  to: GraphDocumentRef;
+  kind: string;
+  provenance: GraphDocumentRef[];
+}
+
+export interface GraphCitedLink {
+  [key: string]: unknown;
+  id: string;
+  "from": GraphDocumentRef;
+  to: GraphDocumentRef;
+  kind: string;
+  provenance: GraphDocumentRef[];
+}
+
+export interface GraphDeleteResult {
+  [key: string]: unknown;
+  deleted: boolean;
+}
+
+export interface GraphLimits {
+  [key: string]: unknown;
+  depth: number;
+  fanout: number;
+  work: number;
+  output: number;
+}
+
+export interface GraphFederatedSeed {
+  [key: string]: unknown;
+  $namespace: string;
+  id: string;
+}
+
+export interface GraphExpandRequest {
+  [key: string]: unknown;
+  seeds?: GraphDocumentRef[];
+  seed_ids?: GraphReferenceRequest[];
+  federated_rows?: GraphFederatedSeed[];
+  limits: GraphLimits;
+}
+
+export interface GraphQuery {
+  [key: string]: unknown;
+  seeds?: GraphDocumentRef[];
+  target: GraphDocumentRef;
+  seed_ids?: GraphReferenceRequest[];
+  federated_rows?: GraphFederatedSeed[];
+  limits: GraphLimits;
+}
+
+export interface GraphCitedPath {
+  [key: string]: unknown;
+  vertices: GraphDocumentRef[];
+  links: GraphCitedLink[];
+}
+
+export interface GraphResult {
+  [key: string]: unknown;
+  paths: GraphCitedPath[];
+}
+
+export interface WorkIdentityWorkspace {
+  [key: string]: unknown;
+  workspace_id: string;
+  label: string;
+}
+
+export interface BundleRequest {
+  [key: string]: unknown;
+  filters: TurbopufferFilter;
+  include_attributes: string[];
+  max_rows: number;
+}
+
+export interface EdgeBundle {
+  [key: string]: unknown;
+  content: string;
+  manifest: BundleManifest;
+}
+
+export interface BundleManifest {
+  [key: string]: unknown;
+  version: 1;
+  "namespace": string;
+  stable_as_of: number;
+  consistency: "observed";
+  row_count: number;
+  schema: Record<string, unknown>;
+  tokenizers: Record<string, "word_v2">;
+  content_hash: string;
+}
+
 export interface ProjectedSourceRequest {
   [key: string]: unknown;
   include_attributes: string[];
@@ -732,6 +1015,22 @@ export interface StatusResponse {
   billing?: Record<string, unknown>;
 }
 
+export interface BlobUploadSpec {
+  [key: string]: unknown;
+  size: number;
+  sha256: string;
+  content_type: "video/mp4" | "video/quicktime" | "video/webm";
+}
+
+export interface BlobUploadGrant {
+  [key: string]: unknown;
+  upload_id: string;
+  upload_url: string;
+  method: "PUT";
+  headers: Record<string, string>;
+  expires_at: number;
+}
+
 export interface BlobPutResponse {
   [key: string]: unknown;
   ref: string;
@@ -1415,8 +1714,19 @@ export interface FieldStat {
   approximate_since?: number;
 }
 
+export interface NamespaceSyncHealth {
+  [key: string]: unknown;
+  last_success_at: string | null;
+  last_attempt_at: string;
+  last_status: "succeeded" | "partial" | "failed";
+  rows_seen: number;
+  source_kind: "rest" | "clouddrive";
+  pipeline: string;
+}
+
 export interface NamespaceMetadataLayer {
   [key: string]: unknown;
+  sync?: NamespaceSyncHealth;
   title?: string;
   description?: string;
   field_stats?: NamespaceFieldStats;
@@ -1728,6 +2038,95 @@ export interface SearchPerformance {
   total_ms: number;
 }
 
+export interface ArchiveExportRequest {
+  [key: string]: unknown;
+  "namespace": string;
+  store?: string;
+  distanceMetric?: "cosine_distance" | "euclidean_squared" | "dot_product";
+  resume?: string;
+}
+
+export interface ArchiveRestoreRequest {
+  [key: string]: unknown;
+  "namespace": string;
+  store?: string;
+}
+
+export interface ArchiveRunPhase {
+  [key: string]: unknown;
+  name: string;
+  seconds: number;
+  detail?: Record<string, unknown>;
+}
+
+export interface ArchiveRun {
+  [key: string]: unknown;
+  id: string;
+  kind: "export" | "restore";
+  "namespace": string;
+  store: string;
+  state: "running" | "succeeded" | "failed";
+  startedAt: string;
+  heartbeatAt?: string | null;
+  finishedAt?: string | null;
+  error?: string | null;
+  phases?: ArchiveRunPhase[];
+  rows?: number;
+  checkpoint?: Record<string, unknown>;
+  result?: Record<string, unknown>;
+}
+
+export interface ArchiveTable {
+  [key: string]: unknown;
+  format: "iceberg";
+  location: string;
+  metadataVersion: number;
+  snapshotId: number;
+  compactedSeq: number;
+  rowCount: number;
+  logicalBytes: number;
+}
+
+export interface ArchiveEngine {
+  [key: string]: unknown;
+  store: string;
+  kind: string;
+  engineVersion: string;
+  appliedSeq: number;
+  loadedAt: string;
+  loadedFromSnapshot: number;
+}
+
+export interface ArchiveManifestSummary {
+  [key: string]: unknown;
+  formatVersion: number;
+  incarnation: string;
+  createdAt: string;
+  mode: "snapshot" | "write-ahead";
+  schemaVersion: number;
+  attributes: number;
+  vectors: Record<string, unknown>;
+  table?: ArchiveTable;
+  engines: ArchiveEngine[];
+  deletedAt?: string | null;
+}
+
+export interface ArchiveNamespace {
+  [key: string]: unknown;
+  "namespace": string;
+  archived: boolean;
+  manifestUrl: string;
+  manifest?: ArchiveManifestSummary;
+  runs: ArchiveRun[];
+}
+
+export interface ArchiveLicenseRequired {
+  [key: string]: unknown;
+  error: "license_required";
+  feature: "archive";
+  renewal_url?: string;
+}
+
 export interface Error {
   [key: string]: unknown;
   reason?: "stale_claim" | "claim_not_owned" | "prepared_receipt_mismatch" | "prepared_source_changed" | "prepared_owner_changed" | "ownership_lost_before_ack" | "source_absent";
@@ -1947,7 +2346,7 @@ export interface VectorStoreStatus {
 export interface VectorStore {
   [key: string]: unknown;
   name: string;
-  kind: "turbopuffer" | "search" | "search-embedded" | "pgvector";
+  kind: "turbopuffer" | "search" | "search-embedded";
   "default": boolean;
   endpoint: VectorStoreEndpoint;
   turbopuffer?: VectorStoreTurbopuffer;
@@ -1965,6 +2364,121 @@ export interface VectorStoreList {
 export interface WarehouseSecretRef {
   [key: string]: unknown;
   name: string;
+}
+
+export interface GitContext {
+  [key: string]: unknown;
+  workspace_id: string;
+  repo_id: string;
+  host_id: string;
+  worktree_id: string;
+}
+
+export interface GitFile {
+  [key: string]: unknown;
+  path: string;
+  content_hash: string;
+  content: string;
+  dirty: boolean;
+}
+
+export interface GitSnapshotRequest {
+  [key: string]: unknown;
+  version: 1;
+  context: GitContext;
+  generation: number;
+  base_sha: string;
+  branch?: string | null;
+  session_id?: string | null;
+  observed_at: number;
+  expires_at: number;
+  complete: true;
+  ref_kind?: "worktree" | "branch" | "commit";
+  withdraw?: boolean;
+  files: GitFile[];
+}
+
+export interface GitRevision {
+  [key: string]: unknown;
+  branch?: string | null;
+  base_sha: string;
+  files: GitFile[];
+}
+
+export interface GitRevisionSet {
+  [key: string]: unknown;
+  version: 1;
+  "namespace": string;
+  context: GitContext;
+  generation: number;
+  observed_at: number;
+  expires_at: number;
+  complete: true;
+  revisions: GitRevision[];
+}
+
+export interface GitSnapshotResponse {
+  [key: string]: unknown;
+  version: 1;
+  generation: number;
+  accepted_files: number;
+}
+
+export interface GitSearchRequest {
+  [key: string]: unknown;
+  version: 1;
+  context: GitContext;
+  query: string;
+  scope?: "worktree" | "workspace";
+  mode?: "lexical" | "vector" | "hybrid";
+  top_k?: number;
+  branch?: string | null;
+  commit?: string | null;
+  history?: boolean;
+  path_prefix?: string | null;
+  repo_id?: string | null;
+  host_id?: string | null;
+  worktree_id?: string | null;
+  session_id?: string | null;
+}
+
+export interface GitVersion {
+  [key: string]: unknown;
+  path: string;
+  workspace_id: string;
+  repo_id: string;
+  host_id: string;
+  worktree_id: string;
+  base_sha: string;
+  branch: string | null;
+  session_id: string | null;
+  dirty: boolean;
+  observed_at: number;
+  availability: "available";
+  ref_kind: "worktree" | "branch" | "commit";
+}
+
+export interface GitSearchHit {
+  [key: string]: unknown;
+  score: number;
+  path: string;
+  "symbol": string | null;
+  start_line: number;
+  end_line: number;
+  content: string;
+  versions: GitVersion[];
+}
+
+export interface GitSearchResponse {
+  [key: string]: unknown;
+  version: 1;
+  results: GitSearchHit[];
+  versions_complete: false;
+}
+
+export interface GitError {
+  [key: string]: unknown;
+  error: string;
 }
 
 export interface WarehousePool {
@@ -2066,6 +2580,7 @@ export interface ApiKeyEntitlement {
   scopes?: ("read" | "write" | "admin" | "mint")[];
   namespaces?: string[];
   claims?: string[];
+  secretRef?: SecretKeyRef | null;
 }
 
 export type ApiKeyEntitlements = Record<string, ApiKeyEntitlement>;
@@ -2129,4 +2644,14 @@ export interface AuthenticateKeyResponse {
   owner?: string;
   entitlements: ApiKeyEntitlements;
   expiresAt?: string;
+}
+
+export interface VerifyKeyResponse {
+  [key: string]: unknown;
+  keyId: string;
+  name: string;
+  owner?: string;
+  expiresAt?: string;
+  issuerKeyId?: string;
+  entitlements: ApiKeyEntitlements;
 }

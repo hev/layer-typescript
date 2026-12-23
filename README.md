@@ -37,6 +37,18 @@ console.log(response.perf.latencyMs, response.perf.cacheStatus);
 console.log(response.data.rows);
 ```
 
+## Dense vectors
+
+Upserts automatically encode dense `vector` values and fields with `ann: true` or
+an ANN object in the inline schema as standard base64 of little-endian float32.
+This applies to rows and columns. Vector arrays, patches and existing strings
+are not base64 encoded. Use `encodeVector(values)` to encode explicitly.
+
+Queries return numeric arrays by default. With `vector_encoding: "base64"`,
+decode each returned string using the wire dtype (`f32` by default, or pass
+`"f16"` or `"i8"` as the second argument).
+Pass number arrays or numeric typed arrays such as Float32Array. `decodeVector(data)` returns a Float32Array.
+
 ## Generated Operations
 
 - `activateRecordVersion`
@@ -47,14 +59,22 @@ console.log(response.data.rows);
 - `claimDocuments`
 - `claimUdfItems`
 - `compareUdfCandidate`
+- `completeBlobUpload`
 - `completeUdfItems`
+- `connectGraph`
 - `copyNamespace`
+- `createArchiveExport`
+- `createArchiveRestore`
+- `createBlobUpload`
 - `createCheckpoint`
+- `createCollection`
 - `createPipeline`
 - `createScan`
 - `createSnapshot`
 - `createUdf`
 - `createUdfCandidate`
+- `deleteCollection`
+- `deleteGraphLink`
 - `deleteKey`
 - `deleteNamespace`
 - `deletePipeline`
@@ -63,12 +83,18 @@ console.log(response.data.rows);
 - `discardUdfCandidate`
 - `discoverUdf`
 - `evaluateTurbopufferRecall`
+- `expandGraph`
 - `explainTurbopufferQuery`
+- `exportBundle`
 - `failUdfItems`
 - `fetchDocument`
 - `fetchDocuments`
+- `getArchiveNamespace`
+- `getArchiveRun`
 - `getBlob`
 - `getCheckpoint`
+- `getCollectionSchema`
+- `getCollectionStats`
 - `getCostRateCard`
 - `getCostSnapshot`
 - `getCostTimeseries`
@@ -101,6 +127,7 @@ console.log(response.data.rows);
 - `initNamespace`
 - `listCheckpoints`
 - `listClickstream`
+- `listCollections`
 - `listKeys`
 - `listMetricsCatalog`
 - `listNamespaceHistory`
@@ -121,7 +148,12 @@ console.log(response.data.rows);
 - `mintKey`
 - `pauseUdf`
 - `promoteUdfCandidate`
+- `provisionWorkIdentityWorkspace`
+- `publishGitRevisions`
+- `publishGitSnapshot`
 - `putBlob`
+- `putGraph`
+- `putGraphLink`
 - `putPipelineDocumentChunks`
 - `putPipelineDocumentRows`
 - `putPipelineDocumentVectors`
@@ -136,13 +168,20 @@ console.log(response.data.rows);
 - `queryNamespace`
 - `queryTurbopufferNamespace`
 - `resetFailedUdf`
+- `resolveGraphReference`
 - `resumeUdf`
 - `revokeKey`
 - `scanSourceRows`
+- `searchCollection`
+- `searchGit`
+- `searchGraph`
 - `searchNamespace`
 - `setDocumentsStage`
+- `updateCollection`
+- `updateCollectionSchema`
 - `updateTurbopufferNamespaceMetadata`
 - `updateTurbopufferNamespaceSchema`
 - `upsertUdf`
+- `verifyKey`
 - `warmCache`
 - `writeNamespace`

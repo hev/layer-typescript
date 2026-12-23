@@ -1,3 +1,4 @@
+export { encodeVector, decodeVector } from "./vectors.js";
 export { Hevlayer, HevlayerError } from "./client.js";
 export type {
   FetchLike,
